@@ -1,0 +1,15 @@
+<svg width="160" height="32" viewBox="0 0 160 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>VERA Verified Human</title>
+
+  <!-- Background -->
+  <rect width="160" height="32" fill="white" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Checkmark Circle -->
+  <circle cx="16" cy="16" r="7" fill="#10B981"/>
+  <path d="M13 16L15 18L19 14" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Text -->
+  <text x="28" y="21" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="600" fill="#0F172A" letter-spacing="0.5">
+    VERA Verified
+  </text>
+</svg>

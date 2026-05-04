@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VERA Developer Console</title>
+    <link rel="stylesheet" href="../assets/css/vera.css">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <!-- Auth Modal (shown when not authenticated) -->
+    <div id="auth-modal" class="modal modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="logo mono">VERA</div>
+                <p>Developer Console</p>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="auth-tabs">
+                <button class="tab-button active" data-tab="magic-link">Magic Link</button>
+                <button class="tab-button" data-tab="password">Password</button>
+            </div>
+
+            <!-- Magic Link Tab -->
+            <div id="magic-link-tab" class="tab-content active">
+                <p class="tab-description">We'll email you a sign-in link. No password needed.</p>
+                <form id="magic-link-form" class="auth-form">
+                    <input
+                        type="email"
+                        id="magic-link-email"
+                        placeholder="you@example.com"
+                        required
+                        autocomplete="email"
+                    />
+                    <button type="submit" class="btn btn-primary btn-wide">Send Magic Link</button>
+                    <p id="magic-link-message" class="auth-message"></p>
+                </form>
+            </div>
+
+            <!-- Password Tab -->
+            <div id="password-tab" class="tab-content">
+                <p class="tab-description">Sign in or create an account.</p>
+                <form id="password-form" class="auth-form">
+                    <input
+                        type="email"
+                        id="password-email"
+                        placeholder="you@example.com"
+                        required
+                        autocomplete="email"
+                    />
+                    <input
+                        type="password"
+                        id="password-input"
+                        placeholder="password"
+                        required
+                        autocomplete="current-password"
+                    />
+                    <button type="submit" class="btn btn-primary btn-wide" id="password-submit">Sign In</button>
+                    <p id="password-message" class="auth-message"></p>
+                    <label class="auth-toggle">
+                        <input type="checkbox" id="auth-mode-toggle" />
+                        <span id="auth-mode-text">Don't have an account? Create one</span>
+                    </label>
+                </form>
+            </div>
+
+            <p class="auth-footer">
+                By signing in, you agree to our <a href="../index.html">terms and privacy policy</a>.
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Dashboard (hidden until authenticated) -->
+    <div id="dashboard" class="dashboard hidden">
+        <!-- Top Navigation Bar -->
+        <nav class="dashboard-navbar">
+            <div class="navbar-left">
+                <div class="logo mono">VERA</div>
+                <span class="navbar-title">Developer Console</span>
+            </div>
+            <div class="navbar-right">
+                <span id="user-email" class="user-email"></span>
+                <button id="logout-btn" class="btn btn-text">Sign Out</button>
+            </div>
+        </nav>
+
+        <div class="dashboard-layout">
+            <!-- Sidebar Navigation -->
+            <aside class="dashboard-sidebar">
+                <nav class="sidebar-nav">
+                    <a href="#overview" class="nav-link active" data-section="overview">
+                        <span>📊</span> Overview
+                    </a>
+                    <a href="#keys" class="nav-link" data-section="keys">
+                        <span>🔑</span> API Keys
+                    </a>
+                    <a href="#logs" class="nav-link" data-section="logs">
+                        <span>📋</span> Logs
+                    </a>
+                    <a href="#docs" class="nav-link" data-section="docs">
+                        <span>📖</span> Documentation
+                    </a>
+                    <a href="#settings" class="nav-link" data-section="settings">
+                        <span>⚙️</span> Settings
+                    </a>
+                </nav>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="dashboard-content">
+                <!-- Overview Section -->
+                <section id="overview" class="content-section active">
+                    <h1>Overview</h1>
+                    <p class="section-description">Your VERA integration summary and usage statistics.</p>
+
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Verifications</div>
+                            <div class="stat-value" id="stat-total">—</div>
+                            <div class="stat-unit">all time</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Last 30 Days</div>
+                            <div class="stat-value" id="stat-last30">—</div>
+                            <div class="stat-unit">verifications</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Success Rate</div>
+                            <div class="stat-value" id="stat-success">—</div>
+                            <div class="stat-unit">last 30 days</div>
+                        </div>
+                    </div>
+
+                    <!-- Integration Guide -->
+                    <div class="card mt-6">
+                        <h2>Quick Integration</h2>
+                        <p>Add VERA verification to your website with one line of code:</p>
+
+                        <div class="code-block">
+&lt;script
+  src="https://cdn.vera-protocol.io/sdk/vera.min.js"
+  data-vera-key="<span id="integration-key" class="placeholder">loading...</span>"
+  async&gt;
+&lt;/script&gt;
+
+&lt;button onclick="window.VERA.verify()"&gt;Prove Humanity&lt;/button&gt;
+                        </div>
+
+                        <div class="integration-actions">
+                            <button class="btn btn-secondary" onclick="copyIntegrationSnippet()">Copy Snippet</button>
+                            <a href="../docs.html" class="btn btn-text">Read Full Docs</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- API Keys Section -->
+                <section id="keys" class="content-section">
+                    <h1>API Keys</h1>
+                    <p class="section-description">Manage your API keys for authentication and monitoring.</p>
+
+                    <!-- Create Key Form -->
+                    <div class="card mb-6">
+                        <h2>Create New Key</h2>
+                        <form id="create-key-form" class="form-inline">
+                            <input
+                                type="text"
+                                id="key-name"
+                                placeholder="e.g. Production, Reddit Bot"
+                                required
+                            />
+                            <button type="submit" class="btn btn-primary">Generate Key</button>
+                        </form>
+                    </div>
+
+                    <!-- Keys List -->
+                    <div class="card">
+                        <h2>Your Keys</h2>
+                        <div id="keys-list" class="keys-list">
+                            <p class="placeholder-text">Loading keys...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Logs Section -->
+                <section id="logs" class="content-section">
+                    <h1>Verification Logs</h1>
+                    <p class="section-description">Recent verification events and their outcomes.</p>
+                    <div class="card">
+                        <div id="logs-list" class="logs-list">
+                            <p class="placeholder-text">Loading logs...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Documentation Section -->
+                <section id="docs" class="content-section">
+                    <h1>Documentation</h1>
+                    <p class="section-description">Resources and guides for integrating VERA.</p>
+                    <div class="card">
+                        <h2>Quick Links</h2>
+                        <ul class="doc-links">
+                            <li><a href="../docs.html" target="_blank">→ Full API Documentation</a></li>
+                            <li><a href="../verify.html" target="_blank">→ Try the Handshake Demo</a></li>
+                            <li><a href="https://github.com/vera-protocol/vera" target="_blank">→ GitHub Repository</a></li>
+                            <li><a href="../README.md" target="_blank">→ Project README</a></li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Settings Section -->
+                <section id="settings" class="content-section">
+                    <h1>Settings</h1>
+                    <p class="section-description">Account preferences and security settings.</p>
+                    <div class="card">
+                        <h2>Account Information</h2>
+                        <p>Email: <strong id="settings-email">—</strong></p>
+                        <p class="text-tertiary text-sm mt-3">Member since: <span id="settings-created">—</span></p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Supabase JS SDK (from CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm" type="module"></script>
+
+    <!-- Dashboard Logic -->
+    <script type="module" src="dashboard.js"></script>
+</body>
+</html>

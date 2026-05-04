@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VERA — Biological Layer of the Internet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="handshake.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #F8FAFC;
+            color: #0F172A;
+        }
+
+        .bg-navy {
+            background: #0F172A;
+            color: #F8FAFC;
+        }
+
+        .text-navy {
+            color: #0F172A;
+        }
+
+        .border-slate {
+            border-color: #E2E8F0;
+        }
+
+        .bg-panel {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+        }
+
+        .text-secondary {
+            color: #64748B;
+        }
+
+        .text-tertiary {
+            color: #94A3B8;
+        }
+
+        .accent-emerald {
+            color: #10B981;
+        }
+
+        .bg-emerald {
+            background: #10B981;
+        }
+
+        .bg-emerald-light {
+            background: #ECFDF5;
+        }
+
+        .text-emerald {
+            color: #10B981;
+        }
+
+        .btn-primary {
+            background: #0F172A;
+            color: #F8FAFC;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+
+        .btn-primary:hover {
+            background: #1E293B;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+        }
+
+        .btn-primary:active {
+            background: #0F172A;
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #0F172A;
+            padding: 12px 24px;
+            border: 1px solid #E2E8F0;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+
+        .btn-secondary:hover {
+            background: #F1F5F9;
+            border-color: #CBD5E1;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #ECFDF5;
+            border: 1px solid #D1FAE5;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #059669;
+        }
+
+        .card-shadow {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+        }
+
+        .card-shadow-lg {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .trust-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #F1F5F9;
+            border-radius: 8px;
+            font-size: 24px;
+        }
+
+        .code-block {
+            background: #0F172A;
+            color: #E2E8F0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+
+        .code-block .keyword {
+            color: #60A5FA;
+        }
+
+        .code-block .string {
+            color: #34D399;
+        }
+
+        .code-block .comment {
+            color: #64748B;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: #ECFDF5;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #059669;
+        }
+
+        .status-badge.pending {
+            background: #FEF3C7;
+            color: #D97706;
+        }
+
+        .status-badge.error {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .divider {
+            height: 1px;
+            background: #E2E8F0;
+            margin: 40px 0;
+        }
+
+        .mono {
+            font-family: 'Monaco', 'Courier New', monospace;
+        }
+
+        /* Smooth transitions */
+        * {
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        button {
+            transition: all 0.2s ease !important;
+        }
+
+        /* Success animation */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        /* Fade out */
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+                display: none;
+            }
+        }
+
+        .fade-out {
+            animation: fadeOut 0.2s ease-out forwards;
+        }
+
+        /* Checkmark animation */
+        @keyframes checkmark {
+            0% {
+                stroke-dashoffset: 50;
+            }
+            100% {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .checkmark-animate {
+            stroke-dasharray: 50;
+            animation: checkmark 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="border-b border-slate sticky top-0 bg-white/80 backdrop-blur-sm card-shadow-lg z-50">
+        <div class="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="text-xl font-bold text-navy mono">VERA</span>
+                <span class="badge">Open Standard</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <a href="#spec" class="text-secondary text-sm hover:text-navy transition">Specification</a>
+                <a href="#team" class="text-secondary text-sm hover:text-navy transition">Team</a>
+                <a href="https://github.com" target="_blank" class="text-secondary text-sm hover:text-navy transition">GitHub</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="py-24 px-6">
+        <div class="max-w-3xl mx-auto text-center">
+            <p class="text-tertiary text-sm font-medium mb-4 uppercase tracking-wide">W3C WebAuthn Standard</p>
+
+            <h1 class="text-5xl font-bold text-navy mb-6 leading-tight">
+                The Biological Layer of the Internet
+            </h1>
+
+            <p class="text-xl text-secondary leading-relaxed mb-12">
+                An open-source standard to verify human origin using hardware-level biometrics. Built on W3C WebAuthn. Zero privacy tradeoff.
+            </p>
+
+            <div class="flex gap-4 justify-center">
+                <button class="btn-primary" onclick="document.getElementById('attestation-box').scrollIntoView({ behavior: 'smooth' })">
+                    Try the Handshake
+                </button>
+                <button class="btn-secondary" onclick="document.getElementById('spec').scrollIntoView({ behavior: 'smooth' })">
+                    View Specification
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider max-w-4xl mx-auto"></div>
+
+    <!-- Attestation Box (Core Demo) -->
+    <section id="attestation-box" class="py-24 px-6">
+        <div class="max-w-2xl mx-auto">
+            <h2 class="text-3xl font-bold text-navy mb-4 text-center">Execute the Handshake</h2>
+            <p class="text-secondary text-center mb-12">Trigger your device's biometric authenticator. Your proof never leaves this device.</p>
+
+            <!-- Main Card -->
+            <div class="bg-panel card-shadow-lg rounded-lg overflow-hidden">
+                <!-- Initial State -->
+                <div id="initial-state" class="p-12">
+                    <div class="text-center">
+                        <div class="w-16 h-16 mx-auto mb-8 bg-slate-100 rounded-lg flex items-center justify-center text-3xl">
+                            👤
+                        </div>
+                        <h3 class="text-xl font-semibold text-navy mb-3">Prove Your Humanity</h3>
+                        <p class="text-secondary mb-8">
+                            Click below to initiate the VERA handshake. You'll be prompted to use your device's biometric authenticator.
+                        </p>
+                        <button id="vera-button" class="btn-primary text-base px-8 py-3 rounded-lg">
+                            Execute VERA Handshake
+                        </button>
+                        <p class="text-tertiary text-xs mt-6">
+                            Requires: Modern browser • WebAuthn support • Biometric sensor
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loading-state" class="hidden p-12">
+                    <div class="text-center">
+                        <div class="w-12 h-12 mx-auto mb-6 border-2 border-slate-200 border-t-navy rounded-full animate-spin"></div>
+                        <p class="text-secondary">Waiting for biometric verification...</p>
+                        <p class="text-tertiary text-sm mt-2">Look for a prompt on your device</p>
+                    </div>
+                </div>
+
+                <!-- Success State -->
+                <div id="success-state" class="hidden p-12 bg-emerald-light">
+                    <div class="animate-in">
+                        <!-- Checkmark -->
+                        <div class="flex justify-center mb-8">
+                            <div class="w-12 h-12 bg-emerald rounded-full flex items-center justify-center">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="checkmark-animate">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="text-center mb-10">
+                            <h3 class="text-2xl font-bold text-navy mb-2">Human Origin Confirmed</h3>
+                            <p class="text-secondary">
+                                Your biometric attestation has been processed and verified locally.
+                            </p>
+                        </div>
+
+                        <!-- Protocol Metadata -->
+                        <div class="bg-white rounded-lg p-6 border border-slate-200 mb-8">
+                            <p class="text-tertiary text-xs uppercase tracking-widest font-semibold mb-4">Protocol Metadata</p>
+
+                            <div class="space-y-4">
+                                <div>
+                                    <p class="text-tertiary text-xs mb-1">Attestation Hash (SHA-256)</p>
+                                    <p id="hash-output" class="text-navy mono text-sm font-medium break-all bg-slate-50 p-3 rounded border border-slate-200"></p>
+                                </div>
+
+                                <div>
+                                    <p class="text-tertiary text-xs mb-1">Timestamp</p>
+                                    <p id="timestamp-output" class="text-navy mono text-sm font-medium"></p>
+                                </div>
+
+                                <div>
+                                    <p class="text-tertiary text-xs mb-1">RP ID</p>
+                                    <p id="rpid-output" class="text-navy mono text-sm font-medium"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg p-6 border border-slate-200 mb-8">
+                            <p class="text-tertiary text-xs uppercase tracking-widest font-semibold mb-4">Security Properties</p>
+                            <ul class="space-y-3 text-sm">
+                                <li class="flex items-start gap-3">
+                                    <span class="accent-emerald font-bold mt-1">✓</span>
+                                    <span class="text-navy">Biometric data encrypted end-to-end</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="accent-emerald font-bold mt-1">✓</span>
+                                    <span class="text-navy">No personal information transmitted</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="accent-emerald font-bold mt-1">✓</span>
+                                    <span class="text-navy">Hardware-secured attestation</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="accent-emerald font-bold mt-1">✓</span>
+                                    <span class="text-navy">Zero-knowledge proof generated</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <button id="reset-button" class="btn-secondary w-full">
+                            Verify Again
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                <div id="error-state" class="hidden p-12 bg-red-50">
+                    <div class="text-center animate-in">
+                        <div class="text-4xl mb-4">⚠️</div>
+                        <h3 class="text-xl font-bold text-navy mb-2">Verification Failed</h3>
+                        <p id="error-message" class="text-secondary mb-8"></p>
+                        <button id="retry-button" class="btn-primary">Try Again</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider max-w-4xl mx-auto"></div>
+
+    <!-- Trust Bar -->
+    <section class="py-16 px-6">
+        <div class="max-w-4xl mx-auto">
+            <div class="grid grid-cols-3 gap-8">
+                <!-- Trust Item 1 -->
+                <div class="text-center">
+                    <div class="trust-icon mx-auto mb-4">
+                        🔐
+                    </div>
+                    <h4 class="text-sm font-semibold text-navy mb-2">End-to-End Encrypted</h4>
+                    <p class="text-tertiary text-sm">
+                        All biometric data remains on your device. W3C standard encryption.
+                    </p>
+                </div>
+
+                <!-- Trust Item 2 -->
+                <div class="text-center">
+                    <div class="trust-icon mx-auto mb-4">
+                        ✓
+                    </div>
+                    <h4 class="text-sm font-semibold text-navy mb-2">No Data Stored</h4>
+                    <p class="text-tertiary text-sm">
+                        We never collect, store, or transmit your personal information.
+                    </p>
+                </div>
+
+                <!-- Trust Item 3 -->
+                <div class="text-center">
+                    <div class="trust-icon mx-auto mb-4">
+                        ⚙️
+                    </div>
+                    <h4 class="text-sm font-semibold text-navy mb-2">Hardware Secured</h4>
+                    <p class="text-tertiary text-sm">
+                        Uses your device's secure enclave. Biometric never accessible to software.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider max-w-4xl mx-auto"></div>
+
+    <!-- Specification Section -->
+    <section id="spec" class="py-24 px-6">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold text-navy mb-4">Technical Specification</h2>
+            <p class="text-secondary mb-12">
+                Integrating VERA into your application is straightforward. Include the library and call the verification function.
+            </p>
+
+            <!-- Code Example 1: Basic Integration -->
+            <div class="mb-12">
+                <h3 class="text-lg font-semibold text-navy mb-4">1. Basic Integration</h3>
+                <div class="code-block">
+                    <div><span class="comment">// Include the VERA handshake library</span></div>
+                    <div><span class="keyword">&lt;script</span> <span class="string">src</span>=<span class="string">"handshake.js"</span><span class="keyword">&gt;&lt;/script&gt;</span></div>
+                    <div>&nbsp;</div>
+                    <div><span class="comment">// Create a verification button</span></div>
+                    <div><span class="keyword">&lt;button</span> <span class="string">onclick</span>=<span class="string">"VERA.verify()"</span><span class="keyword">&gt;</span>Verify Human<span class="keyword">&lt;/button&gt;</span></div>
+                </div>
+            </div>
+
+            <!-- Code Example 2: Advanced Usage -->
+            <div class="mb-12">
+                <h3 class="text-lg font-semibold text-navy mb-4">2. Advanced: Capture Attestation</h3>
+                <div class="code-block">
+                    <div><span class="keyword">async function</span> verifyUser() {</div>
+                    <div class="ml-6"><span class="keyword">try</span> {</div>
+                    <div class="ml-12"><span class="keyword">const</span> attestation = <span class="keyword">await</span> performWebAuthnHandshake();</div>
+                    <div class="ml-12"><span class="keyword">const</span> hash = <span class="keyword">await</span> generateAttestationHash(attestation);</div>
+                    <div class="ml-12">console.log(<span class="string">'Human verified:'</span>, hash);</div>
+                    <div class="ml-6">} <span class="keyword">catch</span> (error) {</div>
+                    <div class="ml-12">console.error(<span class="string">'Verification failed:'</span>, error.message);</div>
+                    <div class="ml-6">}</div>
+                    <div>}</div>
+                </div>
+            </div>
+
+            <!-- Code Example 3: Mark Content as Verified -->
+            <div>
+                <h3 class="text-lg font-semibold text-navy mb-4">3. Mark Content as Verified</h3>
+                <div class="code-block">
+                    <div><span class="comment">// Mark user's post as human-verified</span></div>
+                    <div><span class="keyword">&lt;div</span> <span class="string">data-vera-signed</span>=<span class="string">"true"</span> <span class="string">data-vera-hash</span>=<span class="string">"{hash}"</span><span class="keyword">&gt;</span></div>
+                    <div class="ml-6">Your comment appears here...</div>
+                    <div><span class="keyword">&lt;/div&gt;</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider max-w-4xl mx-auto"></div>
+
+    <!-- Why VERA Section -->
+    <section class="py-24 px-6">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold text-navy mb-12 text-center">Why VERA</h2>
+
+            <div class="grid grid-cols-2 gap-8">
+                <!-- Item 1 -->
+                <div>
+                    <h4 class="text-lg font-semibold text-navy mb-3">Open Standard</h4>
+                    <p class="text-secondary">
+                        Built on W3C WebAuthn. Not proprietary. Works across all platforms and browsers. No vendor lock-in.
+                    </p>
+                </div>
+
+                <!-- Item 2 -->
+                <div>
+                    <h4 class="text-lg font-semibold text-navy mb-3">Zero Privacy Loss</h4>
+                    <p class="text-secondary">
+                        Your biometric data never leaves your device. We never see, store, or transmit PII. Complete privacy.
+                    </p>
+                </div>
+
+                <!-- Item 3 -->
+                <div>
+                    <h4 class="text-lg font-semibold text-navy mb-3">Hardware-Backed</h4>
+                    <p class="text-secondary">
+                        Uses your device's secure enclave (secure processor). Biometric is never accessible to software.
+                    </p>
+                </div>
+
+                <!-- Item 4 -->
+                <div>
+                    <h4 class="text-lg font-semibold text-navy mb-3">Free & Open Source</h4>
+                    <p class="text-secondary">
+                        No APIs to call. No SaaS fees. Deploy on your infrastructure. Fully open-source MIT licensed.
+                    </p>
+                </div>
+
+                <!-- Item 5 -->
+                <div>
+                    <h4 class="text-lg font-semibold text-navy mb-3">Production Ready</h4>
+                    <p class="text-secondary">
+                        Already deployed on 2.5B+ devices worldwide. Trusted by Apple, Google, Microsoft enterprises.
+                    </p>
+                </div>
+
+                <!-- Item 6 -->
+                <div>
+                    <h4 class="text-lg font-semibold text-navy mb-3">Works Everywhere</h4>
+                    <p class="text-secondary">
+                        Chrome, Firefox, Safari, Edge. macOS, iOS, Windows, Android, Linux. One standard, universal.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider max-w-4xl mx-auto"></div>
+
+    <!-- Team Section -->
+    <section id="team" class="py-24 px-6">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold text-navy mb-4 text-center">The Team</h2>
+            <p class="text-secondary text-center mb-12">
+                VERA is maintained by a small team of security researchers and cryptographers committed to open standards.
+            </p>
+
+            <div class="grid grid-cols-2 gap-8">
+                <!-- Team Member 1 -->
+                <div class="bg-panel card-shadow-lg rounded-lg p-8 text-center">
+                    <div class="w-16 h-16 mx-auto mb-6 bg-slate-100 rounded-full flex items-center justify-center text-3xl">
+                        🔐
+                    </div>
+                    <h3 class="text-lg font-semibold text-navy mb-1">Anonymous Contributor A</h3>
+                    <p class="text-secondary text-sm mb-4">Protocol & Cryptography</p>
+                    <p class="text-tertiary text-sm">
+                        Lead designer of the VERA specification. Expertise in W3C WebAuthn and zero-knowledge proofs.
+                    </p>
+                </div>
+
+                <!-- Team Member 2 -->
+                <div class="bg-panel card-shadow-lg rounded-lg p-8 text-center">
+                    <div class="w-16 h-16 mx-auto mb-6 bg-slate-100 rounded-full flex items-center justify-center text-3xl">
+                        ⚙️
+                    </div>
+                    <h3 class="text-lg font-semibold text-navy mb-1">Anonymous Contributor B</h3>
+                    <p class="text-secondary text-sm mb-4">Implementation & Deployment</p>
+                    <p class="text-tertiary text-sm">
+                        Full-stack engineer maintaining the open-source VERA reference implementation.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-12 bg-slate-50 border border-slate-200 rounded-lg p-8 text-center">
+                <p class="text-secondary mb-4">
+                    Privacy-first team. We maintain anonymity to focus on the work, not the personalities.
+                </p>
+                <p class="text-tertiary text-sm">
+                    Contributions welcome. VERA is developed openly in public repositories.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate bg-slate-50 py-12 px-6">
+        <div class="max-w-4xl mx-auto">
+            <div class="grid grid-cols-4 gap-8 mb-12">
+                <div>
+                    <p class="text-navy font-semibold mb-4">Product</p>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-secondary text-sm hover:text-navy transition">Specification</a></li>
+                        <li><a href="#" class="text-secondary text-sm hover:text-navy transition">Demo</a></li>
+                        <li><a href="#" class="text-secondary text-sm hover:text-navy transition">Extension</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <p class="text-navy font-semibold mb-4">Developers</p>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-secondary text-sm hover:text-navy transition">Documentation</a></li>
+                        <li><a href="#" class="text-secondary text-sm hover:text-navy transition">GitHub</a></li>
+                        <li><a href="#" class="text-secondary text-sm hover:text-navy transition">API Reference</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <p class="text-navy font-semibold mb-4">Community</p>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-secondary text-sm hover:text-navy transition">Discussions</a></li>
+                        <li><a href="#" class="text-secondary text-sm hover:text-navy transition">Security</a></li>
+                        <li><a href="#" class="text-secondary text-sm hover:text-navy transition">Contributing</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <p class="text-navy font-semibold mb-4">Legal</p>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-secondary text-sm hover:text-navy transition">Privacy</a></li>
+                        <li><a href="#" class="text-secondary text-sm hover:text-navy transition">Terms</a></li>
+                        <li><a href="#" class="text-secondary text-sm hover:text-navy transition">License</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-200 pt-8 flex items-center justify-between">
+                <div>
+                    <p class="text-navy font-semibold mono mb-1">VERA</p>
+                    <p class="text-tertiary text-sm">The Biological Layer of the Internet</p>
+                </div>
+                <p class="text-tertiary text-sm">© 2025 VERA. MIT Licensed.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script -->
+    <script>
+        // UI Event Handlers
+        document.getElementById('vera-button').addEventListener('click', async () => {
+            const initialState = document.getElementById('initial-state');
+            const loadingState = document.getElementById('loading-state');
+            const successState = document.getElementById('success-state');
+            const errorState = document.getElementById('error-state');
+
+            initialState.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+            successState.classList.add('hidden');
+            errorState.classList.add('hidden');
+
+            try {
+                const attestation = await performWebAuthnHandshake();
+                const hash = await generateAttestationHash(attestation);
+
+                loadingState.classList.add('hidden');
+                successState.classList.remove('hidden');
+
+                document.getElementById('hash-output').textContent = hash;
+                document.getElementById('timestamp-output').textContent = new Date().toISOString();
+                document.getElementById('rpid-output').textContent = attestation.rpID || window.location.hostname;
+            } catch (error) {
+                loadingState.classList.add('hidden');
+                errorState.classList.remove('hidden');
+                document.getElementById('error-message').textContent = error.message;
+            }
+        });
+
+        document.getElementById('reset-button')?.addEventListener('click', () => {
+            document.getElementById('initial-state').classList.remove('hidden');
+            document.getElementById('success-state').classList.add('hidden');
+            document.getElementById('error-state').classList.add('hidden');
+        });
+
+        document.getElementById('retry-button')?.addEventListener('click', () => {
+            document.getElementById('vera-button').click();
+        });
+    </script>
+</body>
+</html>

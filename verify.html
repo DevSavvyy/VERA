@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VERA Handshake — Proof of Humanity</title>
+    <link rel="stylesheet" href="assets/css/vera.css">
+    <style>
+        /* Verify Page Specific Styles */
+        body {
+            background: var(--vera-white);
+        }
+
+        nav .nav-links {
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            nav .nav-links {
+                display: flex;
+            }
+        }
+
+        .vera-verify-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .vera-verify-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-8) var(--space-6);
+        }
+
+        #vera-container {
+            width: 100%;
+            max-width: 640px;
+            background: var(--vera-white);
+            border: var(--border-default);
+            border-radius: var(--radius-lg);
+            padding: var(--space-8);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* ── State Containers ─────────────────────────────────────────── */
+
+        .vera-state-idle,
+        .vera-state-pending,
+        .vera-state-success,
+        .vera-state-error {
+            text-align: center;
+        }
+
+        .vera-icon-large {
+            font-size: 64px;
+            margin-bottom: var(--space-6);
+        }
+
+        .vera-state-idle h3 {
+            font-size: var(--text-xl);
+            margin-bottom: var(--space-2);
+        }
+
+        .vera-state-idle p {
+            margin-bottom: var(--space-6);
+        }
+
+        .vera-footnote {
+            font-size: var(--text-xs);
+            margin-top: var(--space-4);
+        }
+
+        /* ── Pending State ────────────────────────────────────────────── */
+
+        .vera-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--vera-slate-200);
+            border-top-color: var(--vera-emerald);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: var(--space-6) auto;
+        }
+
+        /* ── Success State ────────────────────────────────────────────── */
+
+        .vera-checkmark-wrapper {
+            margin: var(--space-6) auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .vera-success-title {
+            font-size: var(--text-2xl);
+            margin-bottom: var(--space-2);
+        }
+
+        .vera-success-subtitle {
+            margin-bottom: var(--space-6);
+        }
+
+        /* Metadata Block */
+        .vera-metadata {
+            background: var(--vera-slate-100);
+            border: var(--border-default);
+            border-radius: var(--radius-md);
+            padding: var(--space-4);
+            text-align: left;
+            margin: var(--space-6) 0;
+            font-size: var(--text-xs);
+        }
+
+        .vera-metadata-header {
+            color: var(--vera-slate-500);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: var(--space-3);
+            border-bottom: var(--border-default);
+            padding-bottom: var(--space-2);
+        }
+
+        .vera-metadata-content {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .vera-metadata-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: var(--space-2);
+        }
+
+        .vera-metadata-label {
+            color: var(--vera-slate-500);
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        .vera-metadata-value {
+            color: var(--vera-navy);
+            text-align: right;
+            flex: 1;
+            word-break: break-all;
+        }
+
+        .vera-status-verified {
+            color: var(--vera-emerald);
+            font-weight: 600;
+        }
+
+        /* Hash Block */
+        .vera-hash-block {
+            background: var(--vera-navy);
+            color: var(--vera-slate-200);
+            border: var(--border-navy);
+            border-radius: var(--radius-md);
+            padding: var(--space-4);
+            text-align: left;
+            margin: var(--space-6) 0;
+            font-family: var(--font-mono);
+        }
+
+        .vera-hash-code {
+            display: block;
+            background: transparent;
+            color: var(--vera-emerald);
+            padding: var(--space-3);
+            border-radius: var(--radius-base);
+            font-size: var(--text-xs);
+            word-break: break-all;
+            overflow-x: auto;
+        }
+
+        .btn-sm {
+            padding: var(--space-2) var(--space-3);
+            font-size: var(--text-xs);
+        }
+
+        .btn-wide {
+            width: 100%;
+        }
+
+        /* Security Properties */
+        .vera-security-properties {
+            background: var(--vera-slate-50);
+            border: var(--border-default);
+            border-radius: var(--radius-md);
+            padding: var(--space-4);
+            text-align: left;
+            margin: var(--space-6) 0;
+        }
+
+        .vera-properties-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .vera-properties-list li {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--vera-navy);
+            font-size: var(--text-sm);
+        }
+
+        .vera-checkmark {
+            color: var(--vera-emerald);
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        /* Token Block */
+        .vera-token-block {
+            background: var(--vera-slate-100);
+            border: var(--border-default);
+            border-radius: var(--radius-md);
+            padding: var(--space-4);
+            text-align: left;
+            margin: var(--space-6) 0;
+        }
+
+        .vera-token-code {
+            display: block;
+            background: var(--vera-navy);
+            color: var(--vera-slate-200);
+            padding: var(--space-3);
+            border-radius: var(--radius-base);
+            font-size: var(--text-xs);
+            word-break: break-all;
+            overflow-x: auto;
+        }
+
+        /* Success Actions */
+        .vera-success-actions {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+            margin-top: var(--space-6);
+        }
+
+        .btn-text {
+            text-align: center;
+        }
+
+        /* ── Error State ──────────────────────────────────────────────── */
+
+        .vera-error-icon {
+            font-size: 48px;
+            margin-bottom: var(--space-4);
+        }
+
+        .vera-error-title {
+            font-size: var(--text-xl);
+            color: #EF4444;
+            margin-bottom: var(--space-2);
+        }
+
+        .vera-error-message {
+            margin-bottom: var(--space-2);
+        }
+
+        .vera-error-hint {
+            margin-bottom: var(--space-6);
+        }
+
+        /* ── Notification Toast ───────────────────────────────────────── */
+
+        .vera-notification {
+            position: fixed;
+            bottom: var(--space-4);
+            left: var(--space-4);
+            right: var(--space-4);
+            max-width: 400px;
+            padding: var(--space-4);
+            border-radius: var(--radius-md);
+            font-size: var(--text-sm);
+            opacity: 0;
+            transition: opacity var(--transition-base);
+            z-index: var(--z-tooltip);
+        }
+
+        .vera-notification.visible {
+            opacity: 1;
+        }
+
+        .vera-notification-success {
+            background: var(--vera-emerald);
+            color: var(--vera-white);
+            border: 1px solid var(--vera-emerald-dark);
+        }
+
+        .vera-notification-error {
+            background: #EF4444;
+            color: var(--vera-white);
+            border: 1px solid #DC2626;
+        }
+
+        .vera-notification-info {
+            background: #3B82F6;
+            color: var(--vera-white);
+            border: 1px solid #2563EB;
+        }
+
+        /* ── Responsive ───────────────────────────────────────────────── */
+
+        @media (max-width: 640px) {
+            .vera-verify-content {
+                padding: var(--space-4) var(--space-3);
+            }
+
+            #vera-container {
+                padding: var(--space-4);
+            }
+
+            .vera-metadata-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .vera-metadata-value {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="vera-verify-page">
+        <!-- Navigation -->
+        <nav>
+            <div class="logo mono">VERA</div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="docs.html">Documentation</a></li>
+                <li><a href="https://github.com" target="_blank">GitHub</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="vera-verify-content">
+            <div id="vera-container">
+                <!-- State will be rendered here by vera-ui.js -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/vera-core.js"></script>
+    <script src="assets/js/vera-ui.js"></script>
+
+    <!-- Note: This page requires HTTPS in production or localhost/127.0.0.1 for WebAuthn to work -->
+    <script>
+        // Verify HTTPS requirement
+        if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+            console.warn('VERA requires HTTPS. WebAuthn will not work over HTTP.');
+        }
+    </script>
+</body>
+</html>

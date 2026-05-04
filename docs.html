@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VERA Documentation — Developer Guide</title>
+    <link rel="stylesheet" href="assets/css/vera.css">
+    <style>
+        body {
+            background: var(--vera-white);
+        }
+
+        .docs-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--space-8) var(--space-6);
+        }
+
+        .docs-sidebar {
+            position: sticky;
+            top: 80px;
+            height: fit-content;
+        }
+
+        .docs-sidebar nav {
+            all: unset;
+            display: block;
+        }
+
+        .docs-sidebar nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .docs-sidebar nav a {
+            display: block;
+            padding: var(--space-2) var(--space-3);
+            border-left: 2px solid transparent;
+            color: var(--vera-slate-500);
+            font-size: var(--text-sm);
+            transition: all var(--transition-base);
+        }
+
+        .docs-sidebar nav a:hover {
+            color: var(--vera-navy);
+            border-left-color: var(--vera-emerald);
+            padding-left: var(--space-4);
+        }
+
+        .docs-sidebar nav a.active {
+            color: var(--vera-emerald);
+            border-left-color: var(--vera-emerald);
+            font-weight: 600;
+            padding-left: var(--space-4);
+        }
+
+        .docs-content section {
+            margin-bottom: var(--space-12);
+            padding-bottom: var(--space-12);
+            border-bottom: var(--border-default);
+        }
+
+        .docs-content section:last-child {
+            border-bottom: none;
+        }
+
+        .docs-content h2 {
+            margin-top: 0;
+            margin-bottom: var(--space-4);
+        }
+
+        .docs-content h3 {
+            margin-top: var(--space-6);
+            margin-bottom: var(--space-3);
+        }
+
+        .docs-content code {
+            background: var(--vera-slate-100);
+        }
+
+        .endpoint-method {
+            display: inline-block;
+            padding: var(--space-1) var(--space-2);
+            background: var(--vera-slate-100);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-mono);
+            font-size: var(--text-xs);
+            font-weight: 600;
+            color: var(--vera-navy);
+            margin-right: var(--space-2);
+        }
+
+        .endpoint-method.get {
+            background: #DBEAFE;
+            color: #0C4A6E;
+        }
+
+        .endpoint-method.post {
+            background: #DCFCE7;
+            color: #14532D;
+        }
+
+        .docs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-4);
+            margin: var(--space-6) 0;
+        }
+
+        .docs-card {
+            padding: var(--space-4);
+            background: var(--vera-slate-100);
+            border: var(--border-default);
+            border-radius: var(--radius-lg);
+        }
+
+        @media (max-width: 1024px) {
+            .docs-container {
+                grid-template-columns: 1fr;
+            }
+
+            .docs-sidebar {
+                position: static;
+            }
+
+            .docs-sidebar nav ul {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="logo mono">VERA</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="verify.html">Verify</a></li>
+            <li><a href="https://github.com" target="_blank">GitHub</a></li>
+        </ul>
+    </nav>
+
+    <div class="docs-container">
+        <!-- Sidebar -->
+        <aside class="docs-sidebar">
+            <nav>
+                <ul>
+                    <li><a href="#getting-started" class="nav-link active">Getting Started</a></li>
+                    <li><a href="#handshake" class="nav-link">The Handshake</a></li>
+                    <li><a href="#rest-api" class="nav-link">REST API</a></li>
+                    <li><a href="#sdk" class="nav-link">SDK Reference</a></li>
+                    <li><a href="#extension" class="nav-link">Extension</a></li>
+                    <li><a href="#trust-model" class="nav-link">Trust Model</a></li>
+                    <li><a href="#errors" class="nav-link">Error Handling</a></li>
+                    <li><a href="#faq" class="nav-link">FAQ</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Content -->
+        <main class="docs-content">
+            <section id="getting-started">
+                <h2>Getting Started</h2>
+                <p>VERA is a zero-knowledge proof-of-humanity standard built on W3C WebAuthn. Integrate it in three ways:</p>
+
+                <h3>Option 1: Drop-in SDK</h3>
+                <p>Add one script to your HTML:</p>
+                <div class="code-block">
+&lt;script src="https://cdn.vera-protocol.io/sdk/vera.min.js"
+        data-vera-key="pk_live_YOUR_API_KEY" async&gt;&lt;/script&gt;
+
+&lt;button onclick="verifyHuman()"&gt;Prove Humanity&lt;/button&gt;
+
+&lt;script&gt;
+async function verifyHuman() {
+  const result = await window.VERA.verify();
+  if (result.verified) {
+    console.log('Human verified! Token:', result.token);
+  }
+}
+&lt;/script&gt;
+                </div>
+
+                <h3>Option 2: Direct Integration</h3>
+                <p>Link our JavaScript engine directly:</p>
+                <div class="code-block">
+&lt;script src="/assets/js/vera-core.js"&gt;&lt;/script&gt;
+&lt;script src="/assets/js/vera-ui.js"&gt;&lt;/script&gt;
+                </div>
+
+                <h3>Option 3: Backend Verification</h3>
+                <p>Use our REST API to verify attestations on your server:</p>
+                <div class="code-block">
+POST /v1/verify HTTP/1.1
+Content-Type: application/json
+
+{
+  "sessionId": "vera_abc123",
+  "credential": {
+    "id": "base64url...",
+    "rawId": "base64url...",
+    "response": {
+      "clientDataJSON": "base64url...",
+      "attestationObject": "base64url..."
+    },
+    "type": "public-key"
+  }
+}
+                </div>
+            </section>
+
+            <section id="handshake">
+                <h2>The VERA Handshake</h2>
+                <p>VERA uses the W3C WebAuthn Level 2 protocol to prove humanity. Here's the flow:</p>
+
+                <h3>Step 1: Challenge</h3>
+                <p>Your server issues a cryptographically random 32-byte challenge:</p>
+                <div class="code-block">
+GET /v1/challenge HTTP/1.1
+
+{
+  "challenge": "base64url...",
+  "sessionId": "vera_xyz789",
+  "expiresAt": "2025-01-01T12:05:00Z"
+}
+                </div>
+
+                <h3>Step 2: Biometric Attestation</h3>
+                <p>The user's device signs the challenge with the secure enclave (biometric). <strong>The biometric never leaves the device.</strong></p>
+
+                <h3>Step 3: Verification</h3>
+                <p>The signed attestation is sent to the server for verification. If valid, a VERA JWT is issued:</p>
+                <div class="code-block">
+{
+  "verified": true,
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "metadata": {
+    "credentialId": "base64url...",
+    "timestamp": "2025-01-01T12:00:00Z",
+    "expiresAt": "2025-01-02T12:00:00Z"
+  }
+}
+                </div>
+            </section>
+
+            <section id="rest-api">
+                <h2>REST API Reference</h2>
+
+                <h3><span class="endpoint-method get">GET</span> /v1/challenge</h3>
+                <p>Request a fresh WebAuthn challenge.</p>
+                <div class="code-block">
+curl -X GET https://api.vera-protocol.io/v1/challenge
+
+// Response
+{
+  "challenge": "base64url_encoded_32_bytes",
+  "sessionId": "vera_abc123def456",
+  "expiresAt": "2025-01-01T12:05:00Z",
+  "rp": {
+    "id": "example.com",
+    "name": "VERA Protocol"
+  }
+}
+                </div>
+
+                <h3><span class="endpoint-method post">POST</span> /v1/verify</h3>
+                <p>Verify a WebAuthn attestation and receive a VERA JWT.</p>
+                <div class="code-block">
+curl -X POST https://api.vera-protocol.io/v1/verify \
+  -H "Content-Type: application/json" \
+  -d '{
+    "sessionId": "vera_abc123",
+    "credential": { ... }
+  }'
+
+// Response
+{
+  "verified": true,
+  "token": "eyJhbGci...",
+  "metadata": { ... }
+}
+                </div>
+
+                <h3><span class="endpoint-method post">POST</span> /v1/token/validate</h3>
+                <p>Validate an existing VERA JWT token (third-party integration).</p>
+                <div class="code-block">
+curl -X POST https://api.vera-protocol.io/v1/token/validate \
+  -H "Content-Type: application/json" \
+  -d '{ "token": "eyJhbGci..." }'
+
+// Response
+{
+  "valid": true,
+  "payload": {
+    "sub": "credentialId",
+    "iss": "vera-protocol",
+    "type": "human-origin",
+    "iat": 1704110400,
+    "exp": 1704196800
+  }
+}
+                </div>
+            </section>
+
+            <section id="sdk">
+                <h2>SDK Reference</h2>
+
+                <h3>window.VERA.verify(options)</h3>
+                <p>Execute the biometric handshake.</p>
+                <div class="code-block">
+<span class="keyword">const</span> result = <span class="keyword">await</span> window.VERA.verify({
+  serverVerification: <span class="keyword">true</span>,  <span class="comment">// Optional: POST to /v1/verify</span>
+  challenge: <span class="string">"base64url"</span>,       <span class="comment">// Optional: provide your own challenge</span>
+});
+
+<span class="comment">// Returns:</span>
+{
+  verified: <span class="keyword">true</span>,
+  token: <span class="string">"JWT_TOKEN"</span>,
+  sessionId: <span class="string">"vera_..."</span>,
+  attestationHash: <span class="string">"sha256_hex"</span>
+}
+                </div>
+
+                <h3>window.VERA.isSupported()</h3>
+                <p>Check if WebAuthn is supported in the browser.</p>
+                <div class="code-block">
+<span class="keyword">if</span> (window.VERA.isSupported()) {
+  <span class="comment">// WebAuthn is available</span>
+}
+                </div>
+
+                <h3>window.VERA.sha256(data)</h3>
+                <p>Utility: hash data with SHA-256.</p>
+                <div class="code-block">
+<span class="keyword">const</span> hash = <span class="keyword">await</span> window.VERA.sha256(someBuffer);
+                </div>
+            </section>
+
+            <section id="extension">
+                <h2>Chrome Extension</h2>
+                <p>The VERA Human Lens extension scans web pages for human-verified content.</p>
+
+                <h3>Installation</h3>
+                <ol style="margin-left: var(--space-4); color: var(--vera-navy);">
+                    <li>Open <code>chrome://extensions/</code></li>
+                    <li>Enable <strong>Developer Mode</strong> (toggle in top right)</li>
+                    <li>Click <strong>Load unpacked</strong></li>
+                    <li>Select the <code>extension/</code> folder from this repo</li>
+                </ol>
+
+                <h3>Detection</h3>
+                <p>The extension looks for:</p>
+                <ul style="margin-left: var(--space-4); color: var(--vera-navy);">
+                    <li><code>&lt;meta name="vera-verified" content="TOKEN"&gt;</code></li>
+                    <li><code>&lt;div data-vera-token="TOKEN"&gt;...&lt;/div&gt;</code></li>
+                </ul>
+            </section>
+
+            <section id="trust-model">
+                <h2>Trust Model</h2>
+                <p><strong>Zero-Knowledge Design:</strong> VERA proves humanity without revealing identity.</p>
+
+                <div style="background: var(--vera-slate-100); border: var(--border-default); border-radius: var(--radius-lg); padding: var(--space-4); margin: var(--space-4) 0; font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.8;">
+User Device          VERA API           Your Server
+    │                    │                   │
+    ├──── challenge? ───→ │                   │
+    │ ←─── nonce ────────┤                   │
+    │                    │                   │
+    ├──[ biometric ]─────────────────────────┤ (stays local)
+    │                    │                   │
+    ├─ signed proof ────→ │                   │
+    │ ←── VERA JWT ──────┤                   │
+    │                    │                   │
+    ├────────── token ────────────────────→ │
+                </div>
+
+                <h3>Security Guarantees</h3>
+                <ul style="margin-left: var(--space-4); color: var(--vera-navy); gap: var(--space-2); display: flex; flex-direction: column;">
+                    <li><strong>✓ Zero Biometric Leakage:</strong> Biometric data encrypted and processed only on your device's secure enclave</li>
+                    <li><strong>✓ Replay-Protected:</strong> Each handshake uses a fresh cryptographic challenge</li>
+                    <li><strong>✓ No Central Identity DB:</strong> VERA doesn't store or recognize individual users</li>
+                    <li><strong>✓ Hardware-Backed:</strong> Attestations are cryptographically signed by secure hardware</li>
+                </ul>
+            </section>
+
+            <section id="errors">
+                <h2>Error Handling</h2>
+
+                <h3>Common Errors</h3>
+                <div class="docs-grid">
+                    <div class="docs-card">
+                        <strong>NotAllowedError</strong>
+                        <p>User cancelled biometric verification or it timed out.</p>
+                    </div>
+                    <div class="docs-card">
+                        <strong>NotSupportedError</strong>
+                        <p>Browser or device doesn't support WebAuthn.</p>
+                    </div>
+                    <div class="docs-card">
+                        <strong>InvalidStateError</strong>
+                        <p>Authenticator already registered. Use a different device.</p>
+                    </div>
+                    <div class="docs-card">
+                        <strong>SecurityError</strong>
+                        <p>VERA requires HTTPS (or localhost for dev).</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="faq">
+                <h2>Frequently Asked Questions</h2>
+
+                <h3>Is VERA free?</h3>
+                <p>Yes. VERA is open-source and free to use. You run the backend on your infrastructure.</p>
+
+                <h3>Does VERA store biometric data?</h3>
+                <p>No. VERA is zero-knowledge by design. Biometric data never leaves your device's secure enclave.</p>
+
+                <h3>Can I integrate VERA without a backend?</h3>
+                <p>Yes. The SDK works client-side only. Skip the <code>/v1/verify</code> call if you don't need server verification.</p>
+
+                <h3>What browsers are supported?</h3>
+                <p>Chrome 67+, Firefox 60+, Safari 13+, Edge 18+, and most modern browsers with WebAuthn support.</p>
+
+                <h3>What devices can use VERA?</h3>
+                <p>Any device with biometric capability: Face ID, Touch ID, Windows Hello, Android fingerprint, etc.</p>
+
+                <h3>How do I deploy to production?</h3>
+                <p>See the README.md for deployment guides. You'll need HTTPS and a Node.js server for the API.</p>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Active nav link tracking
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('section');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Smooth scroll
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
